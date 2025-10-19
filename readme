@@ -1,0 +1,133 @@
+ here is a clean, step-by-step **README.md** file that summarizes the entire setup process for your project, making it easy for anyone (or your future self) to get it running.
+
+This guide includes all the necessary steps: installing the **Google Cloud SDK**, setting up **Application Default Credentials (ADC)**, installing **Python libraries**, and configuring the local **`.env`** file.
+
+-----
+
+# 🤖 Vertex AI Gemini Integration with LangChain
+
+This project demonstrates how to connect a Python application using **LangChain** to the **Gemini** model on Google Cloud's **Vertex AI**.
+
+| Detail | Value |
+| :--- | :--- |
+| **Project ID** | `#giveid` |
+| **Model Used** | `gemini-2.5-flash` |
+| **Primary File** | `main.py` |
+
+## 🚀 Setup & Installation
+
+Follow these steps in order to set up your environment and run the code successfully.
+
+### Step 1: Install Google Cloud CLI (SDK)
+
+The Google Cloud Command-Line Interface (CLI) is required to authenticate your local machine with Google Cloud.
+
+1.  **Download and Install:** Download the Google Cloud CLI installer for Windows from the official [Google Cloud SDK website](https://cloud.google.com/sdk/docs/install).
+2.  **Add to PATH:** During installation, ensure you select the option to **add the Google Cloud CLI tools to your system PATH**. (If you missed this, you must manually add the `.../google-cloud-sdk/bin` folder to your system's PATH environment variables.)
+
+### Step 2: Enable Vertex AI API
+
+You must explicitly enable the Vertex AI service for your project in the Google Cloud Console.
+
+1.  **Visit the Enablement URL:** Open your browser and go to this direct link for your project:
+    [https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=langchain-475508](https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=langchain-475508)
+2.  **Click "Enable":** Ensure your project (`langchain-475508`) is selected, and click the **"Enable"** button.
+3.  **Wait:** Wait a few minutes for the change to propagate after enabling.
+
+### Step 3: Set Up Credentials (ADC)
+
+This command authenticates your local environment using your Google account and saves the **Application Default Credentials (ADC)** needed by the Python code.
+
+Open a new terminal or Command Prompt window and run:
+
+```bash
+gcloud auth application-default login
+```
+
+  * This will open a browser window. Log in with the Google Account that has access to the `langchain-475508` project and accept the permissions.
+
+### Step 4: Python Environment Setup
+
+Create and activate a virtual environment (venv) and install the necessary Python packages.
+
+1.  **Activate VENV:** (You are already in your project folder `F:\demopython\Test` with `(venv)` active.)
+
+2.  **Install Libraries:** Run this command to install the required dependencies:
+
+    ```bash
+    pip install langchain langchain-google-vertexai python-dotenv
+    ```
+
+### Step 5: Configure Environment Variables
+
+The project uses a **`.env`** file to securely store configuration details like the Project ID and model name.
+
+1.  Create a file named **`.env`** in the root directory (`F:\demopython\Test`).
+
+2.  Add the following content. **Note: Replace the `GOOGLE_APPLICATION_CREDENTIALS` path with your actual user path.**
+
+    ```ini
+    # .env file for configuration
+
+    PROJECT_ID=langchain-475508
+    LOCATION=us-central1
+    MODEL_NAME=gemini-2.5-flash
+
+    # Path to the ADC file created in Step 3. 
+    # Must be updated with your Windows username.
+    # Example Path: C:\Users\SRINIVAS REDDY\AppData\Roaming\gcloud\application_default_credentials.json
+    GOOGLE_APPLICATION_CREDENTIALS=YOUR_FULL_ADC_FILE_PATH_HERE
+    or in vscode choose ctrl+shift+p ---> select python:select
+    ```
+
+## 💻 Running the Code
+
+The `main.py` script initializes the `ChatVertexAI` model and sends a simple query.
+
+1.  **Code (`main.py`):**
+
+    ```python
+    import os
+    from dotenv import load_dotenv
+    from langchain_google_vertexai import ChatVertexAI
+    from langchain_core.messages import HumanMessage
+
+    # Load variables from .env file
+    load_dotenv()
+
+    PROJECT_ID = os.getenv("PROJECT_ID")
+    LOCATION = os.getenv("LOCATION")
+    MODEL_NAME = os.getenv("MODEL_NAME")
+
+    # Initialize the Chat Model, which automatically uses the 
+    # GOOGLE_APPLICATION_CREDENTIALS environment variable set via .env
+    llm = ChatVertexAI(
+        model=MODEL_NAME,
+        project=PROJECT_ID,
+        location=LOCATION,
+        temperature=0.0
+    )
+
+    print(f"Querying model: {MODEL_NAME} in project: {PROJECT_ID}...")
+    response = llm.invoke([HumanMessage(content="What is capital of Telangana?")])
+
+    print("\n--- Model Response ---")
+    print(response.content)
+    print("----------------------")
+    ```
+
+2.  **Execute the Script:**
+
+    ```bash
+    python main.py
+    ```
+
+### Expected Output
+
+```
+Querying model: gemini-2.5-flash in project: langchain-475508...
+
+--- Model Response ---
+Hyderabad
+----------------------
+```
